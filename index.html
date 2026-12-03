@@ -13,9 +13,6 @@
     <label for="hlz">Hide Lazy Chunks</label>
     <input type="checkbox" id="hide_spawners" name="Hide Spawners" value="hsp">
     <label for="hsp">Hide Spawners</label>
-    <input type="checkbox" id="reveal_spawner" aria-describedby="reveal_spawner_help">
-    <label for="reveal_spawner">Reveal last pie-rayed spawner</label>
-    <span id="reveal_spawner_help">Highlights the last detected spawner(s) in orange, even when hidden.</span>
     <input type="checkbox" id="show_quadrants" name="Show Nether Regions" value="sq">
     <label for="sq">Show Nether Regions</label>
     
@@ -24,6 +21,8 @@
         <button type="button", id="random_spawner_pos">Randomize spawner position</button>
 
         <button type="button", id="random_offset">Randomize coordinates offset</button>
+
+        <button type="button" id="reveal_spawner" aria-pressed="false" title="Show or hide the last pie-rayed spawner(s), even when Hide Spawners is enabled">reveal spawner</button>
     </p>
 
     
@@ -68,7 +67,8 @@
     });
 
     const reveal_spawner = document.querySelector("#reveal_spawner");
-    reveal_spawner.addEventListener("change", () => {
+    reveal_spawner.addEventListener("click", () => {
+        reveal_spawner.setAttribute("aria-pressed", reveal_spawner.getAttribute("aria-pressed") !== "true");
         redraw();
     });
 
@@ -254,7 +254,7 @@
     {
         const spawners = [[spawner_x, spawner_y], [spawner2_x, spawner2_y]];
         spawners.forEach(([x, y], index) => {
-            const revealed = reveal_spawner.checked && last_detected_spawners.includes(index);
+            const revealed = reveal_spawner.getAttribute("aria-pressed") === "true" && last_detected_spawners.includes(index);
             if (hsp.checked && !revealed) {return;}
 
             ctx.fillStyle = revealed ? "#ff8c00" :
