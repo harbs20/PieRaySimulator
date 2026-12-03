@@ -22,7 +22,7 @@
 
         <button type="button", id="random_offset">Randomize coordinates offset</button>
 
-        <button type="button" id="reveal_spawner" aria-pressed="false" title="Show or hide the last pie-rayed spawner(s), even when Hide Spawners is enabled">reveal spawner</button>
+        <button type="button" id="reveal_spawner" aria-pressed="false" title="Reveal spawners, even when Hide Spawners is enabled">reveal spawner</button>
     </p>
 
     
@@ -68,7 +68,7 @@
 
     const reveal_spawner = document.querySelector("#reveal_spawner");
     reveal_spawner.addEventListener("click", () => {
-        reveal_spawner.setAttribute("aria-pressed", reveal_spawner.getAttribute("aria-pressed") !== "true");
+        reveal_spawner.setAttribute("aria-pressed", "true");
         redraw();
     });
 
@@ -79,7 +79,7 @@
 
     const rsp = document.querySelector("#random_spawner_pos");
     rsp.addEventListener("click", (e) => {
-        last_detected_spawners = [];
+        reveal_spawner.setAttribute("aria-pressed", "false");
         spawner_x = get_random_spawner_pos();
         spawner_y = get_random_spawner_pos();
         redraw();
@@ -146,8 +146,6 @@
 
     var spawner2_x = 100;
     var spawner2_y = 100;
-
-    var last_detected_spawners = [];
 
     var spawner_size = cell_size * 0.6;
 
@@ -254,7 +252,7 @@
     {
         const spawners = [[spawner_x, spawner_y], [spawner2_x, spawner2_y]];
         spawners.forEach(([x, y], index) => {
-            const revealed = reveal_spawner.getAttribute("aria-pressed") === "true" && last_detected_spawners.includes(index);
+            const revealed = reveal_spawner.getAttribute("aria-pressed") === "true";
             if (hsp.checked && !revealed) {return;}
 
             ctx.fillStyle = revealed ? "#ff8c00" :
@@ -401,7 +399,7 @@
 
     function on_click(e)
     {
-        last_detected_spawners = [];
+        reveal_spawner.setAttribute("aria-pressed", "false");
         const rect = c.getBoundingClientRect()
 
         var x = event.clientX - rect.left;
@@ -425,7 +423,7 @@
 
     function on_right_click(e)
     {
-        last_detected_spawners = [];
+        reveal_spawner.setAttribute("aria-pressed", "false");
         const rect = c.getBoundingClientRect()
 
         var x = event.clientX - rect.left;
@@ -698,10 +696,6 @@
             }
         });
         data[1] = detected.length ? 20 : 0;
-        if (detected.length)
-        {
-            last_detected_spawners = detected;
-        }
     }
 
     function draw_pie()
