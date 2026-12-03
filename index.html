@@ -13,6 +13,9 @@
     <label for="hlz">Hide Lazy Chunks</label>
     <input type="checkbox" id="hide_spawners" name="Hide Spawners" value="hsp">
     <label for="hsp">Hide Spawners</label>
+    <input type="checkbox" id="reveal_spawner" aria-describedby="reveal_spawner_help">
+    <label for="reveal_spawner">Reveal last pie-rayed spawner</label>
+    <span id="reveal_spawner_help">Highlights the last detected spawner(s) in orange, even when hidden.</span>
     <input type="checkbox" id="show_quadrants" name="Show Nether Regions" value="sq">
     <label for="sq">Show Nether Regions</label>
     
@@ -64,6 +67,11 @@
         redraw();
     });
 
+    const reveal_spawner = document.querySelector("#reveal_spawner");
+    reveal_spawner.addEventListener("change", () => {
+        redraw();
+    });
+
     const sq = document.querySelector("#show_quadrants");
     sq.addEventListener("click", (e) => {
         redraw();
@@ -71,6 +79,7 @@
 
     const rsp = document.querySelector("#random_spawner_pos");
     rsp.addEventListener("click", (e) => {
+        last_detected_spawners = [];
         spawner_x = get_random_spawner_pos();
         spawner_y = get_random_spawner_pos();
         redraw();
@@ -137,6 +146,8 @@
 
     var spawner2_x = 100;
     var spawner2_y = 100;
+
+    var last_detected_spawners = [];
 
     var spawner_size = cell_size * 0.6;
 
@@ -241,19 +252,23 @@
 
     function draw_spawners()
     {
-        if (hsp.checked){return};
+        const spawners = [[spawner_x, spawner_y], [spawner2_x, spawner2_y]];
+        spawners.forEach(([x, y], index) => {
+            const revealed = reveal_spawner.checked && last_detected_spawners.includes(index);
+            if (hsp.checked && !revealed) {return;}
 
-        // ctx.fillStyle = "#4ee4cc";
-        ctx.fillStyle = "rgb(2 127 222 / 100%)";
-        
-
-
-        ctx.fillRect(spawner_x*cell_size-cell_size/2-spawner_size/2, spawner_y*cell_size-cell_size/2-spawner_size/2, spawner_size, spawner_size);
-        
-        ctx.fillStyle = "rgb(2 127 252 / 100%)";
-
-        ctx.fillRect(spawner2_x*cell_size-cell_size/2-spawner_size/2, spawner2_y*cell_size-cell_size/2-spawner_size/2, spawner_size, spawner_size);
-
+            ctx.fillStyle = revealed ? "#ff8c00" :
+                (index === 0 ? "rgb(2 127 222 / 100%)" : "rgb(2 127 252 / 100%)");
+            ctx.fillRect(x*cell_size-cell_size/2-spawner_size/2,
+                y*cell_size-cell_size/2-spawner_size/2, spawner_size, spawner_size);
+            if (revealed)
+            {
+                ctx.strokeStyle = "#8a4000";
+                ctx.strokeRect((x-1)*cell_size+1, (y-1)*cell_size+1,
+                    cell_size-2, cell_size-2);
+                ctx.strokeStyle = "#000000";
+            }
+        });
     }
 
     function check(e) 
@@ -386,6 +401,7 @@
 
     function on_click(e)
     {
+        last_detected_spawners = [];
         const rect = c.getBoundingClientRect()
 
         var x = event.clientX - rect.left;
@@ -409,6 +425,7 @@
 
     function on_right_click(e)
     {
+        last_detected_spawners = [];
         const rect = c.getBoundingClientRect()
 
         var x = event.clientX - rect.left;
@@ -658,11 +675,10 @@
         draw_quadrants();
         draw_RD();
         draw_player();
+        check_spawner();
         draw_spawners();
 
         draw_grid();
-        
-        check_spawner();
         
         ctx_chart.clearRect(0, 0, 100, 100);
 
@@ -672,22 +688,20 @@
     
     function check_spawner()
     {
-
-        for(var x = 0; x < grid_size; x++)
+        const spawners = [[spawner_x, spawner_y], [spawner2_x, spawner2_y]];
+        const detected = [];
+        spawners.forEach(([x, y], index) => {
+            if (x >= 1 && x <= grid_size && y >= 1 && y <= grid_size &&
+                LazyChunks[x-1][y-1])
             {
-                for(var y = 0; y < grid_size; y++)
-                {
-                    if (LazyChunks[x][y])
-                    {
-                        if ((spawner_x-1 == x && spawner_y-1 == y) || (spawner2_x-1 == x && spawner2_y-1 == y))
-                        {
-                            data[1] = 20;
-                            return;
-                        }
-                    }
-                }
+                detected.push(index);
             }
-        data[1] = 0;
+        });
+        data[1] = detected.length ? 20 : 0;
+        if (detected.length)
+        {
+            last_detected_spawners = detected;
+        }
     }
 
     function draw_pie()
